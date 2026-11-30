@@ -1,0 +1,37 @@
+.shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+
+.rail {
+  position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+  padding: 32px 20px; background: var(--ink); color: var(--paper);
+}
+.rail :focus-visible { outline-color: var(--signal); }
+.brand { display: flex; align-items: flex-end; gap: 5px; padding: 0 12px; font-size: 30px; font-weight: 850; letter-spacing: -0.045em; line-height: 1; }
+.brand-dot { width: 7px; height: 7px; margin-bottom: 3px; background: var(--signal); }
+.menu { display: grid; gap: 4px; margin-top: 56px; }
+.menu-item { display: flex; align-items: baseline; justify-content: space-between; padding: 13px 12px; border-radius: 8px; }
+.menu-item:hover { background: #222225; }
+.menu-label { font-size: 17px; font-weight: 700; }
+.menu-en { font-size: 11px; color: #a4a4a9; }
+.menu-item.active { background: var(--paper); color: var(--ink); }
+.menu-item.active .menu-en { color: var(--muted); }
+.rail-foot { margin-top: auto; padding: 0 12px; font-size: 11px; color: #8d8d92; }
+
+.main { width: 100%; max-width: 1240px; padding: var(--pad); padding-bottom: 120px; }
+
+.page-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--gap); padding-bottom: 28px; margin-bottom: 32px; border-bottom: 2px solid var(--ink); }
+.eyebrow { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+h1 { font-size: clamp(38px, 6vw, 72px); font-weight: 850; letter-spacing: -0.05em; line-height: 1.04; }
+h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
+.page-actions { display: flex; gap: 8px; }
+.mock-note { display: inline-block; margin-top: 14px; padding: 3px 10px; background: var(--signal); font-size: 12px; font-weight: 700; }
+.section-head { display: flex; justify-content: space-between; align-items: center; margin: 56px 0 20px; }
+
+@media (max-width: 820px) {
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .rail { z-index: 5; height: auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+  .brand { font-size: 22px; padding: 0; }
+  .menu { display: flex; margin: 0; }
+  .menu-item { padding: 8px 11px; }
+  .menu-label { font-size: 14px; }
+  .menu-en, .rail-foot { display: none; }
+}
