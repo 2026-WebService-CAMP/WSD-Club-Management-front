@@ -5,6 +5,18 @@
       "destination": "https://wsd-club-management.onrender.com/api/:path*"
     },
     {
+      "source": "/oauth2/:path*",
+      "destination": "https://wsd-club-management.onrender.com/oauth2/:path*"
+    },
+    {
+      "source": "/login/oauth2/:path*",
+      "destination": "https://wsd-club-management.onrender.com/login/oauth2/:path*"
+    },
+    {
+      "source": "/logout",
+      "destination": "https://wsd-club-management.onrender.com/logout"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

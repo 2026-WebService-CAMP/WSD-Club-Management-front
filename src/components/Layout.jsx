@@ -1,4 +1,6 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 const MENU = [
   { to: '/', label: '대시보드', en: 'Overview', end: true },
@@ -6,9 +8,31 @@ const MENU = [
   { to: '/activities', label: '활동', en: 'Activities' },
 ];
 
+function Avatar({ user }) {
+  if (user.picture) return <img className="avatar" src={user.picture} alt="" referrerPolicy="no-referrer" />;
+  return <span className="avatar" aria-hidden="true">{user.name?.slice(0, 1) ?? '?'}</span>;
+}
+
 export default function Layout() {
+  const { user, signOut } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  // 로그인 직후에만 메뉴와 본문이 차례로 나타나는 등장 효과를 준다.
+  const [entering, setEntering] = useState(Boolean(location.state?.entered));
+
+  useEffect(() => {
+    if (!entering) return undefined;
+    const timer = setTimeout(() => setEntering(false), 1200);
+    return () => clearTimeout(timer);
+  }, [entering]);
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/login', { replace: true });
+  };
+
   return (
-    <div className="shell">
+    <div className={`shell${entering ? ' is-entering' : ''}`}>
       <aside className="rail">
         <NavLink to="/" className="brand" aria-label="CAMP 홈">
           CAMP<span className="brand-dot" />
@@ -21,6 +45,16 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+        {user && (
+          <div className="rail-user">
+            <Avatar user={user} />
+            <div className="rail-user-text">
+              <strong>{user.name}</strong>
+              <span>{user.email}</span>
+            </div>
+            <button type="button" className="rail-logout" onClick={handleLogout}>로그아웃</button>
+          </div>
+        )}
         <p className="rail-foot">Club Activity<br />Management Platform</p>
       </aside>
       <main className="main">
