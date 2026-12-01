@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { ROLES } from '../auth/roles.js';
 
 const MENU = [
   { to: '/', label: '대시보드', en: 'Overview', end: true },
@@ -14,7 +15,7 @@ function Avatar({ user }) {
 }
 
 export default function Layout() {
-  const { user, signOut } = useAuth();
+  const { user, role, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   // 로그인 직후에만 메뉴와 본문이 차례로 나타나는 등장 효과를 준다.
@@ -32,11 +33,12 @@ export default function Layout() {
   };
 
   return (
-    <div className={`shell${entering ? ' is-entering' : ''}`}>
+    <div className={`shell role-${role}${entering ? ' is-entering' : ''}`}>
       <aside className="rail">
         <NavLink to="/" className="brand" aria-label="CAMP 홈">
           CAMP<span className="brand-dot" />
         </NavLink>
+        <span className="role-badge" data-role={role}>{ROLES[role].label} 화면</span>
         <nav className="menu" aria-label="주 메뉴">
           {MENU.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className="menu-item">
@@ -58,7 +60,10 @@ export default function Layout() {
         <p className="rail-foot">Club Activity<br />Management Platform</p>
       </aside>
       <main className="main">
-        <Outlet />
+        {/* 주소가 바뀔 때마다 새 화면이 부드럽게 나타나도록 key를 준다. */}
+        <div className="page" key={location.pathname}>
+          <Outlet />
+        </div>
       </main>
     </div>
   );

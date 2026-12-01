@@ -27,8 +27,8 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
   }, []);
 
-  const signIn = useCallback(async () => {
-    const user = await authApi.startGoogleLogin();
+  const signIn = useCallback(async (role) => {
+    const user = await authApi.startGoogleLogin(role);
     if (user) setState({ status: 'authenticated', user, error: null });
     return user;
   }, []);
@@ -38,10 +38,10 @@ export function AuthProvider({ children }) {
     setState({ status: 'anonymous', user: null, error: null });
   }, []);
 
-  const value = useMemo(
-    () => ({ ...state, signIn, signOut, reload: load, demo: authApi.isDemoAuth() }),
-    [state, signIn, signOut, load],
-  );
+  const value = useMemo(() => {
+    const role = state.user?.role ?? 'member';
+    return { ...state, role, isAdmin: role === 'admin', signIn, signOut, reload: load, demo: authApi.isDemoAuth() };
+  }, [state, signIn, signOut, load]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

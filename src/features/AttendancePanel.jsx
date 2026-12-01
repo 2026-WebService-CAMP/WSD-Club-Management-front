@@ -16,7 +16,7 @@ async function loadSheet(activityId) {
   return { members, byMember: Object.fromEntries(records.map((r) => [r.memberId, r])) };
 }
 
-export default function AttendancePanel({ activityId }) {
+export default function AttendancePanel({ activityId, readOnly = false }) {
   const toast = useToast();
   const { data, error, loading, reload } = useAsync(() => loadSheet(activityId), [activityId]);
   const [changes, setChanges] = useState({}); // memberId → 저장된 기록(null이면 미체크)
@@ -28,7 +28,7 @@ export default function AttendancePanel({ activityId }) {
   if (data.members.length === 0) {
     return (
       <Empty title="등록된 회원이 없습니다">
-        <Link to="/members" className="btn btn-line">회원 등록하러 가기</Link>
+        {!readOnly && <Link to="/members" className="btn btn-line">회원 등록하러 가기</Link>}
       </Empty>
     );
   }
@@ -71,7 +71,11 @@ export default function AttendancePanel({ activityId }) {
           </button>
         ))}
       </div>
-      <p className="hint">상태를 누르면 바로 저장됩니다. 선택된 상태를 다시 누르면 미체크로 돌아갑니다.</p>
+      <p className="hint">
+        {readOnly
+          ? '출석 현황 열람 전용입니다. 출석 체크는 운영진이 합니다.'
+          : '상태를 누르면 바로 저장됩니다. 선택된 상태를 다시 누르면 미체크로 돌아갑니다.'}
+      </p>
       {visible.length === 0 ? (
         <Empty title={`${filter} 상태인 회원이 없습니다`} />
       ) : (
@@ -80,8 +84,11 @@ export default function AttendancePanel({ activityId }) {
             <li key={member.id}>
               <div className="who">
                 <strong>{member.name}</strong>
-                <span>{member.studentNumber} · {member.department}</span>
+                <span>{readOnly ? member.department : `${member.studentNumber} · ${member.department}`}</span>
               </div>
+              {readOnly ? (
+                <span className="status-chip" data-status={statusOf(member.id)}>{statusOf(member.id)}</span>
+              ) : (
               <div className="segment" role="group" aria-label={`${member.name} 출석 상태`}>
                 {ATTENDANCE_STATUSES.map((status) => (
                   <button
@@ -96,6 +103,7 @@ export default function AttendancePanel({ activityId }) {
                   </button>
                 ))}
               </div>
+              )}
             </li>
           ))}
         </ul>

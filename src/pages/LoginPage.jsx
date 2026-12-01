@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { isJustSignedIn, markJustSignedIn } from '../api/auth.js';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { ROLE_KEYS, ROLES } from '../auth/roles.js';
 import Splash from '../auth/Splash.jsx';
 import GoogleMark from '../components/GoogleMark.jsx';
 
@@ -25,7 +26,8 @@ function enterDashboard(navigate, to) {
 }
 
 export default function LoginPage() {
-  const { status, user, signIn, demo } = useAuth();
+  const { status, user, role: signedRole, signIn, demo } = useAuth();
+  const [role, setRole] = useState('member'); // 베타: 로그인 전에 들어갈 화면을 고른다.
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
@@ -64,7 +66,7 @@ export default function LoginPage() {
     setError(null);
     setStage('pending');
     try {
-      const signedIn = await signIn();
+      const signedIn = await signIn(role);
       if (signedIn) playWelcome(); // 데모 모드. 실제 모드는 Google 페이지로 이동한다.
     } catch {
       markJustSignedIn(false);
@@ -98,7 +100,7 @@ export default function LoginPage() {
         <div className="login-welcome" role="status" aria-live="polite">
           {stage === 'welcome' && (
             <>
-              <span className="login-welcome-eyebrow">Welcome</span>
+              <span className="login-welcome-eyebrow">Welcome · {ROLES[signedRole].label}</span>
               <strong className="login-welcome-name">반가워요,<br />{displayName} 님</strong>
             </>
           )}
@@ -111,9 +113,26 @@ export default function LoginPage() {
           <h1 className="login-title">CAMP에<br />로그인</h1>
           <p className="login-lead">한동대학교 Google 계정으로 동아리 회원과 활동을 관리하세요.</p>
 
+          <fieldset className="role-picker" disabled={busy}>
+            <legend>
+              들어갈 화면 <span className="beta-tag">Beta</span>
+            </legend>
+            {ROLE_KEYS.map((key) => (
+              <label key={key} className="role-option" data-role={key}>
+                <input type="radio" name="role" value={key} checked={role === key} onChange={() => setRole(key)} />
+                <span className="role-option-head">
+                  <b>{ROLES[key].label}</b>
+                  <span>{ROLES[key].en}</span>
+                </span>
+                <span className="role-option-text">{ROLES[key].summary}</span>
+              </label>
+            ))}
+            <p className="hint role-note">정식 버전에서는 Google 계정에 부여된 권한으로 자동 결정됩니다.</p>
+          </fieldset>
+
           <button type="button" className="google-btn" onClick={handleLogin} disabled={busy} aria-busy={stage === 'pending'}>
             <span className="google-btn-mark"><GoogleMark /></span>
-            <span>{stage === 'pending' ? 'Google에 연결하는 중…' : 'Google 계정으로 계속하기'}</span>
+            <span>{stage === 'pending' ? 'Google에 연결하는 중…' : `${ROLES[role].label}으로 Google 로그인`}</span>
           </button>
 
           {error && (

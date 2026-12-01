@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { activitiesApi } from '../api/activities.js';
 import Dialog from '../components/Dialog.jsx';
 import { RecordForm } from '../components/Form.jsx';
@@ -11,13 +11,21 @@ import { useToast } from '../components/Toast.jsx';
 import ActivityCard from '../features/ActivityCard.jsx';
 import { activityFields, toActivityRequest } from '../features/activityFields.js';
 import { useAsync } from '../hooks/useAsync.js';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 export default function ActivitiesPage() {
   const toast = useToast();
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
+  const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState({ title: '', page: 0 });
   const { data, error, loading, reload } = useAsync(() => activitiesApi.list(search), [search]);
-  const [creating, setCreating] = useState(false);
+  // 대시보드의 "활동 등록"(?new=1)으로 들어오면 등록 창을 바로 연다. (운영진만)
+  const [creating, setCreating] = useState(() => isAdmin && params.get('new') === '1');
+  const closeCreator = () => {
+    setCreating(false);
+    if (params.has('new')) setParams({}, { replace: true });
+  };
 
   async function create(body) {
     const created = await activitiesApi.create(toActivityRequest({ reportContent: '' }, body));
@@ -28,8 +36,9 @@ export default function ActivitiesPage() {
   return (
     <>
       <PageHeader eyebrow="Activities" title="활동" areas={['activities']}>
-        <button type="button" className="btn btn-solid" onClick={() => setCreating(true)}>활동 등록</button>
+        {isAdmin && <button type="button" className="btn btn-solid" onClick={() => setCreating(true)}>활동 등록</button>}
       </PageHeader>
+      {!isAdmin && <p className="readonly-note">활동을 누르면 보고서를 미리 볼 수 있습니다.</p>}
       <SearchBar
         onSearch={(form) => setSearch({ page: 0, title: form.get('title').trim() })}
         onReset={() => setSearch({ page: 0, title: '' })}
@@ -49,9 +58,9 @@ export default function ActivitiesPage() {
         </>
       )}
 
-      {creating && (
-        <Dialog title="활동 등록" onClose={() => setCreating(false)}>
-          <RecordForm fields={activityFields} submitLabel="등록" onSubmit={create} onCancel={() => setCreating(false)} />
+      {isAdmin && creating && (
+        <Dialog title="활동 등록" onClose={closeCreator}>
+          <RecordForm fields={activityFields} submitLabel="등록" onSubmit={create} onCancel={closeCreator} />
         </Dialog>
       )}
     </>

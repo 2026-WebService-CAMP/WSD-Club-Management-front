@@ -5,7 +5,7 @@ import { useToast } from '../components/Toast.jsx';
 import { useAsync } from '../hooks/useAsync.js';
 import { formatSize } from '../lib/format.js';
 
-export default function FilePanel({ activityId }) {
+export default function FilePanel({ activityId, readOnly = false }) {
   const toast = useToast();
   const { data, error, loading, reload } = useAsync(() => attachmentsApi.list(activityId), [activityId]);
   const [selected, setSelected] = useState([]);
@@ -45,6 +45,7 @@ export default function FilePanel({ activityId }) {
 
   return (
     <section aria-label="첨부파일">
+      {!readOnly && (
       <form className="uploader" onSubmit={handleUpload}>
         <label className="drop">
           <strong>{selected.length ? `${selected.length}개 선택됨` : '파일 선택'}</strong>
@@ -53,6 +54,7 @@ export default function FilePanel({ activityId }) {
         </label>
         <button type="submit" className="btn btn-solid" disabled={busy || selected.length === 0}>{busy ? '올리는 중' : '업로드'}</button>
       </form>
+      )}
       {uploadError && <p className="form-error" role="alert">{uploadError}</p>}
 
       {error ? <ErrorState error={error} onRetry={reload} /> : loading && !data ? <Loading /> : data.length === 0 ? (

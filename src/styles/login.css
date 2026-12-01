@@ -77,6 +77,27 @@
 .google-btn[aria-busy='true'] .google-btn-mark { animation: spin-soft 1.1s linear infinite; }
 @keyframes spin-soft { to { rotate: 1turn; } }
 
+/* 역할 선택 (베타) */
+.role-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 20px; padding: 0; border: 0; min-width: 0; }
+.role-picker legend { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 0; font-size: 13px; font-weight: 750; }
+.beta-tag { padding: 2px 8px; border-radius: 999px; background: var(--ink); color: var(--signal); font-size: 11px; font-weight: 800; letter-spacing: .02em; }
+.role-option {
+  position: relative; display: grid; align-content: start; gap: 6px; padding: 16px 16px 15px; border-radius: var(--radius);
+  background: var(--stone); cursor: pointer; box-shadow: inset 0 0 0 1.5px transparent;
+  transition: background .2s, color .2s, box-shadow .2s, transform .2s;
+}
+.role-option:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.role-option input { position: absolute; opacity: 0; pointer-events: none; }
+.role-option-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.role-option-head b { font-size: 20px; font-weight: 850; letter-spacing: -0.03em; }
+.role-option-head span { font-size: 11px; font-weight: 700; opacity: .6; }
+.role-option-text { font-size: 12.5px; line-height: 1.45; opacity: .78; }
+.role-option:has(input:checked) { background: var(--ink); color: var(--paper); }
+.role-option:has(input:checked) .role-option-head b::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 4px; background: var(--signal); }
+.role-option:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.role-picker:disabled .role-option { cursor: default; transform: none; }
+.role-note { grid-column: 1 / -1; margin-top: 2px; }
+
 /* 환영 단계: 검은 패널이 화면 전체로 펼쳐지고 나머지는 물러난다. */
 .login.is-welcome .login-stage { width: 100%; }
 .login.is-welcome .login-plates { opacity: 0; transform: translateY(-40px) scale(.96); }
@@ -92,15 +113,17 @@
 .btn-signal { border-color: var(--signal); background: var(--signal); color: var(--ink); }
 
 /* 로그인 직후 대시보드 등장 (View Transition 미지원 브라우저에서도 보이는 부분) */
-.shell.is-entering .menu-item, .shell.is-entering .rail-user { animation: enter-left .5s cubic-bezier(.2, .8, .2, 1) both; }
+.shell.is-entering .menu-item, .shell.is-entering .rail-user, .shell.is-entering .role-badge { animation: enter-left .5s cubic-bezier(.2, .8, .2, 1) both; }
 .shell.is-entering .menu-item:nth-child(1) { animation-delay: .35s; }
 .shell.is-entering .menu-item:nth-child(2) { animation-delay: .42s; }
 .shell.is-entering .menu-item:nth-child(3) { animation-delay: .49s; }
 .shell.is-entering .rail-user { animation-delay: .6s; }
-.shell.is-entering .main > * { animation: enter-up .6s cubic-bezier(.2, .8, .2, 1) both; }
-.shell.is-entering .main > :nth-child(1) { animation-delay: .4s; }
-.shell.is-entering .main > :nth-child(2) { animation-delay: .5s; }
-.shell.is-entering .main > :nth-child(3) { animation-delay: .6s; }
+.shell.is-entering .page { animation: none; }
+.shell.is-entering .page > * { animation: enter-up .6s cubic-bezier(.2, .8, .2, 1) both; }
+.shell.is-entering .page > :nth-child(1) { animation-delay: .4s; }
+.shell.is-entering .page > :nth-child(2) { animation-delay: .5s; }
+.shell.is-entering .page > :nth-child(3) { animation-delay: .6s; }
+.shell.is-entering .page > :nth-child(4) { animation-delay: .7s; }
 @keyframes enter-left { from { opacity: 0; transform: translateX(-16px); } }
 @keyframes enter-up { from { opacity: 0; transform: translateY(24px); } }
 

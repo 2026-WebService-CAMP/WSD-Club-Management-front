@@ -7,8 +7,11 @@
 .rail :focus-visible { outline-color: var(--signal); }
 .brand { display: flex; align-items: flex-end; gap: 5px; padding: 0 12px; font-size: 30px; font-weight: 850; letter-spacing: -0.045em; line-height: 1; }
 .brand-dot { width: 7px; height: 7px; margin-bottom: 3px; background: var(--signal); }
-.menu { display: grid; gap: 4px; margin-top: 56px; }
-.menu-item { display: flex; align-items: baseline; justify-content: space-between; padding: 13px 12px; border-radius: 8px; }
+.menu { display: grid; gap: 4px; margin-top: 40px; }
+.role-badge { align-self: flex-start; margin: 22px 0 0 12px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.role-badge[data-role='admin'] { background: var(--signal); color: var(--ink); }
+.role-badge[data-role='member'] { box-shadow: inset 0 0 0 1.5px #5a5a5f; color: var(--paper); }
+.menu-item { display: flex; align-items: baseline; justify-content: space-between; padding: 13px 12px; border-radius: 8px; transition: background .2s, color .2s; }
 .menu-item:hover { background: #222225; }
 .menu-label { font-size: 17px; font-weight: 700; }
 .menu-en { font-size: 11px; color: #a4a4a9; }
@@ -33,7 +36,7 @@ h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
   .menu { display: flex; margin: 0; }
   .menu-item { padding: 8px 11px; }
   .menu-label { font-size: 14px; }
-  .menu-en, .rail-foot { display: none; }
+  .menu-en, .rail-foot, .role-badge { display: none; }
 }
 
 /* 로그인 사용자 */

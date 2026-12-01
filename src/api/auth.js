@@ -1,18 +1,24 @@
+import { normalizeRole } from '../auth/roles.js';
 import { isReal } from './config.js';
 import { csrfHeaders, request } from './client.js';
 
 /*
  * 인증 API
  * - 실제 모드(VITE_REAL_API에 auth 포함): Spring Security OAuth2 Login + OpenID Connect(Google)과 연결한다.
- *     name·email·picture는 Google ID 토큰(OidcUser)의 표준 claim 이름과 같다.
  *     로그인 시작  GET  /oauth2/authorization/google   (브라우저 이동)
- *     로그인 사용자 GET  /api/auth/me   → 200 { name, email, picture } / 401
+ *     로그인 사용자 GET  /api/auth/me   → 200 { name, email, picture, role } / 401
  *     로그아웃     POST /logout
- * - 데모 모드: Google 인증 없이 데모 사용자로 로그인한다. (화면 확인용)
+ *     name·email·picture는 Google ID 토큰(OidcUser)의 표준 claim 이름과 같다.
+ *     role(ADMIN | MEMBER)이 오면 그 값을 쓰고, 없으면 로그인 화면에서 고른 베타 역할을 쓴다.
+ * - 데모 모드: Google 인증 없이 고른 역할의 데모 사용자로 로그인한다. (화면 확인용)
  */
 
 const DEMO_KEY = 'camp:demo-user';
-const DEMO_USER = { name: '데모 사용자', email: 'demo@handong.ac.kr', picture: null };
+const ROLE_KEY = 'camp:beta-role';
+const DEMO_USERS = {
+  admin: { name: '데모 운영진', email: 'manager.demo@handong.ac.kr', picture: null },
+  member: { name: '데모 회원', email: 'member.demo@handong.ac.kr', picture: null },
+};
 
 export const isDemoAuth = () => !isReal('auth');
 
@@ -29,14 +35,18 @@ function writeSession(key, value) {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** 현재 로그인 사용자. 로그인하지 않았으면 null */
+/** 로그인 화면에서 고른 베타 역할 (없으면 member) */
+const betaRole = () => normalizeRole(readSession(ROLE_KEY)) ?? 'member';
+
+/** 현재 로그인 사용자 { name, email, picture, role }. 로그인하지 않았으면 null */
 export async function fetchMe() {
   if (isDemoAuth()) {
     const saved = readSession(DEMO_KEY);
     return saved ? JSON.parse(saved) : null;
   }
   try {
-    return await request('/auth/me');
+    const me = await request('/auth/me');
+    return { ...me, role: normalizeRole(me.role) ?? betaRole() };
   } catch (error) {
     if (error.status === 401) return null;
     throw error;
@@ -44,12 +54,14 @@ export async function fetchMe() {
 }
 
 /** Google 로그인 시작. 데모 모드는 사용자 정보를, 실제 모드는 페이지 이동 후 아무것도 반환하지 않는다. */
-export async function startGoogleLogin() {
+export async function startGoogleLogin(role = 'member') {
   markJustSignedIn(true);
+  writeSession(ROLE_KEY, role);
   if (isDemoAuth()) {
     await wait(650); // 실제 이동과 비슷한 대기 시간을 준다.
-    writeSession(DEMO_KEY, JSON.stringify(DEMO_USER));
-    return DEMO_USER;
+    const user = { ...DEMO_USERS[role], role };
+    writeSession(DEMO_KEY, JSON.stringify(user));
+    return user;
   }
   window.location.assign('/oauth2/authorization/google');
   return null;
@@ -57,6 +69,7 @@ export async function startGoogleLogin() {
 
 export async function logout() {
   markJustSignedIn(false);
+  writeSession(ROLE_KEY, null);
   if (isDemoAuth()) {
     writeSession(DEMO_KEY, null);
     return;

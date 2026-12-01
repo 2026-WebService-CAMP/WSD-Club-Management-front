@@ -89,7 +89,7 @@ VITE_REAL_API=members,activities
 |---|---|---|
 | 로그인 시작 | `GET /oauth2/authorization/google` | Spring Security 기본 경로 |
 | Google 콜백 | `GET /login/oauth2/code/google` | 성공 시 `/`로, 실패 시 `/login?error`로 리다이렉트 |
-| 로그인 사용자 | `GET /api/auth/me` | 200 `{ "name", "email", "picture" }` (OidcUser의 같은 이름 claim) / 로그인 안 됨 401 |
+| 로그인 사용자 | `GET /api/auth/me` | 200 `{ "name", "email", "picture", "role" }` (`role`: `ADMIN` 또는 `MEMBER`) / 로그인 안 됨 401 |
 | 로그아웃 | `POST /logout` | 세션 종료 |
 | 그 밖의 `/api/**` | | 로그인 안 됨 → 리다이렉트가 아니라 **401** |
 
@@ -100,6 +100,19 @@ VITE_REAL_API=members,activities
 - 이 방식이면 Google Cloud Console의 승인된 리디렉션 URI는 프론트 주소 기준입니다. 예: `https://wsd-club-management-front.vercel.app/login/oauth2/code/google`, `http://localhost:5173/login/oauth2/code/google`
 - 백엔드는 프록시 뒤에서 원래 주소를 알 수 있도록 `server.forward-headers-strategy=framework` 설정이 필요할 수 있습니다.
 
+### 역할: 운영진 / 회원
+
+| 기능 | 운영진(admin) | 회원(member) |
+|---|---|---|
+| 대시보드 | 보기 + 활동·회원 빠른 등록 | 보기 |
+| 회원 | 등록·수정·삭제, 학번·연락처 보기 | 이름·학부만 보기 |
+| 활동 | 등록·수정·삭제 | 보기 |
+| 활동 상세 탭 | 출석 체크 → 보고서 작성(작성/미리보기) → 파일 업로드 | 보고서 미리보기 → 출석 현황 → 파일 다운로드 |
+
+- **베타**: 로그인 화면에서 들어갈 화면(운영진/회원)을 고릅니다. 고른 값은 세션에만 저장됩니다.
+- **정식**: `/api/auth/me`의 `role`이 있으면 그 값을 사용하고, 로그인 화면의 선택은 무시됩니다.
+- 화면의 역할 구분은 **표시용**입니다. 회원이 수정 API를 직접 호출하지 못하도록 백엔드에서 `hasRole('ADMIN')` 등으로 반드시 막아야 합니다.
+
 로그인 직후에는 검은 패널이 화면 전체로 펼쳐져 환영 문구를 보여 준 뒤, 대시보드의 왼쪽 메뉴 자리로 줄어듭니다. (View Transition API, 미지원 브라우저는 페이드 등장, 동작 줄이기 설정 시 바로 이동)
 
 ## 구조
@@ -107,11 +120,11 @@ VITE_REAL_API=members,activities
 ```
 src/
   api/         HTTP 클라이언트, 영역별 API, mock/
-  auth/        로그인 상태(AuthContext), 접근 제한(RequireAuth), 확인 화면(Splash)
+  auth/        로그인 상태(AuthContext), 역할(roles), 접근 제한(RequireAuth), 확인 화면(Splash)
   components/  레이아웃, 대화상자, 폼, 페이지네이션
   features/    출석, 보고서, 파일, 활동 카드
   pages/       로그인, 대시보드, 회원, 활동, 활동 상세
-  styles/      tokens.css(색·글꼴), layout.css, components.css, login.css
+  styles/      tokens.css(색·글꼴), layout.css, components.css, login.css, motion.css(화면 전환)
 ```
 
 글꼴은 Pretendard(SIL OFL)를 사용합니다.
