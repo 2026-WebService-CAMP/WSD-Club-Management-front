@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { attachmentsApi } from '../api/attachments.js';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { Empty, ErrorState, Loading } from '../components/States.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useAsync } from '../hooks/useAsync.js';
@@ -11,6 +12,7 @@ export default function FilePanel({ activityId, readOnly = false }) {
   const [selected, setSelected] = useState([]);
   const [busy, setBusy] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [removing, setRemoving] = useState(null);
   const input = useRef(null);
 
   async function handleUpload(event) {
@@ -43,6 +45,12 @@ export default function FilePanel({ activityId, readOnly = false }) {
     }
   }
 
+  async function handleRemove() {
+    await attachmentsApi.remove(removing.id);
+    toast(`${removing.originalFilename} 파일을 삭제했습니다.`);
+    reload();
+  }
+
   return (
     <section aria-label="첨부파일">
       {!readOnly && (
@@ -67,10 +75,19 @@ export default function FilePanel({ activityId, readOnly = false }) {
                 <strong>{file.originalFilename}</strong>
                 <span>{formatSize(file.fileSize)}{file.contentType ? ` · ${file.contentType}` : ''}</span>
               </div>
-              <button type="button" className="btn btn-line" onClick={() => handleDownload(file)}>다운로드</button>
+              <div className="row-actions">
+                <button type="button" className="btn btn-line" onClick={() => handleDownload(file)}>다운로드</button>
+                {!readOnly && (
+                  <button type="button" className="btn btn-line" onClick={() => setRemoving(file)}>삭제</button>
+                )}
+              </div>
             </li>
           ))}
         </ul>
+      )}
+      {!readOnly && removing && (
+        <ConfirmDialog title="첨부파일 삭제" message={`${removing.originalFilename} 파일을 삭제할까요? 삭제한 파일은 되돌릴 수 없습니다.`}
+          onConfirm={handleRemove} onClose={() => setRemoving(null)} />
       )}
     </section>
   );
