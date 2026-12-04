@@ -63,8 +63,7 @@ function ActivityDetail({ id }) {
   return (
     <>
       <Link to="/activities" className="btn-text back">← 활동 목록</Link>
-      <PageHeader eyebrow={formatDate(activity.activityDate)} title={activity.title}
-        areas={['activities', 'attendances', 'attachments']}>
+      <PageHeader eyebrow={formatDate(activity.activityDate)} title={activity.title}>
         {isAdmin && (
           <>
             <button type="button" className="btn btn-line" onClick={() => setEditing(true)}>수정</button>

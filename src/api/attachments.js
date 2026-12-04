@@ -1,8 +1,6 @@
 import { request, requestBlob } from './client.js';
-import { isReal } from './config.js';
-import { mockAttachments } from './mock/attachments.js';
 
-const realAttachments = {
+export const attachmentsApi = {
   list: (activityId) => request(`/activities/${activityId}/attachments`),
   upload: (activityId, files) => {
     const form = new FormData();
@@ -11,5 +9,3 @@ const realAttachments = {
   },
   download: (id) => requestBlob(`/attachments/${id}/download`),
 };
-
-export const attachmentsApi = isReal('attachments') ? realAttachments : mockAttachments;

@@ -45,7 +45,7 @@ export default function MembersPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Members" title={isAdmin ? '회원' : '회원 명단'} areas={['members']}>
+      <PageHeader eyebrow="Members" title={isAdmin ? '회원' : '회원 명단'}>
         {isAdmin && <button type="button" className="btn btn-solid" onClick={() => setEditing({})}>회원 등록</button>}
       </PageHeader>
       {!isAdmin && <p className="readonly-note">열람 전용입니다. 학번과 연락처는 운영진만 볼 수 있습니다.</p>}
