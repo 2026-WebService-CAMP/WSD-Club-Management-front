@@ -29,7 +29,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader eyebrow={isAdmin ? 'Manager · Overview' : 'Member · Overview'} title="동아리의 오늘" areas={['members', 'activities']}>
+      <PageHeader eyebrow={isAdmin ? 'Manager · Overview' : 'Member · Overview'} title="동아리의 오늘">
         {isAdmin && (
           <>
             <Link to="/activities?new=1" className="btn btn-solid">+ 활동 등록</Link>

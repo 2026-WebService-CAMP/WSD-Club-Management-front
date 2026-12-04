@@ -35,7 +35,7 @@ export default function ActivitiesPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Activities" title="활동" areas={['activities']}>
+      <PageHeader eyebrow="Activities" title="활동">
         {isAdmin && <button type="button" className="btn btn-solid" onClick={() => setCreating(true)}>활동 등록</button>}
       </PageHeader>
       {!isAdmin && <p className="readonly-note">활동을 누르면 보고서를 미리 볼 수 있습니다.</p>}
