@@ -8,4 +8,5 @@ export const attachmentsApi = {
     return request(`/activities/${activityId}/attachments`, { method: 'POST', body: form });
   },
   download: (id) => requestBlob(`/attachments/${id}/download`),
+  remove: (id) => request(`/attachments/${id}`, { method: 'DELETE' }),
 };
