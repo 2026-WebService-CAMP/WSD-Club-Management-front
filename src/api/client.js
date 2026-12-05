@@ -33,7 +33,7 @@ async function send(path, options = {}) {
   const method = (options.method ?? 'GET').toUpperCase();
   const headers = method === 'GET' ? options.headers : { ...options.headers, ...csrfHeaders() };
   try {
-    response = await fetch(`/api${path}`, { ...options, headers });
+    response = await fetch(`/api${path}`, { ...options, headers, credentials: 'include' });
   } catch {
     throw new ApiError(0, 'NETWORK_ERROR', '서버에 연결할 수 없습니다.');
   }
