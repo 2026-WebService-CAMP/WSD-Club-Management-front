@@ -141,3 +141,372 @@
   .login *, .login *::before, .shell.is-entering * { animation: none !important; transition: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+
+/* =========================================
+   CAMP LOGIN — EDITORIAL DESIGN UPDATE
+   ========================================= */
+
+/* 전체 배경 */
+.login {
+  background:
+    radial-gradient(ellipse at 90% 10%, rgba(0, 0, 0, .035), transparent 35%),
+    var(--paper);
+}
+
+/* 왼쪽 브랜드 패널 */
+.login-stage {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 85% 15%, rgba(255, 255, 255, .09), transparent 35%),
+    radial-gradient(ellipse at 10% 90%, rgba(255, 255, 255, .055), transparent 40%),
+    var(--ink);
+}
+
+.login-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .16;
+  background-image:
+    linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
+
+.login-stage::after {
+  content: "C";
+  position: absolute;
+  z-index: -1;
+  right: -8%;
+  bottom: -17%;
+  color: rgba(255,255,255,.035);
+  font-size: clamp(300px, 42vw, 620px);
+  font-weight: 950;
+  line-height: .8;
+  letter-spacing: -.12em;
+  pointer-events: none;
+}
+
+.login-stage .brand {
+  position: relative;
+  z-index: 2;
+  font-size: 25px;
+  font-weight: 950;
+  letter-spacing: -.075em;
+}
+
+.login-stage .brand-dot {
+  background: var(--signal);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--signal), transparent 35%);
+}
+
+/* 그래픽 카드 */
+.login-plates {
+  perspective: 1000px;
+}
+
+.login-plate {
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 5px;
+  box-shadow:
+    0 30px 60px rgba(0,0,0,.3),
+    0 5px 15px rgba(0,0,0,.18);
+  transition: box-shadow .3s, border-color .3s;
+}
+
+.login-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .16;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent,
+    transparent 8px,
+    currentColor 9px,
+    transparent 10px
+  );
+}
+
+.login-plate::after {
+  content: "CAMP / 2026";
+  position: absolute;
+  right: 14px;
+  top: 15px;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .14em;
+  opacity: .5;
+}
+
+.login-plate span {
+  position: relative;
+  z-index: 1;
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.login-plate b {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(27px, 2.8vw, 39px);
+  letter-spacing: -.07em;
+}
+
+.login-plate:nth-child(1) {
+  background: var(--signal);
+  animation: plate-float 7s ease-in-out infinite;
+}
+
+.login-plate:nth-child(2) {
+  background: var(--paper);
+  animation: plate-float 7s ease-in-out infinite -2.3s;
+}
+
+.login-plate:nth-child(3) {
+  background: var(--stone);
+  animation: plate-float 7s ease-in-out infinite -4.6s;
+}
+
+/* 왼쪽 슬로건 */
+.login-slogan {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(48px, 5.4vw, 82px);
+  font-weight: 950;
+  letter-spacing: -.075em;
+  line-height: .98;
+}
+
+.login-slogan::before {
+  content: "CLUB ACTIVITY MANAGEMENT";
+  display: block;
+  margin-bottom: 20px;
+  color: var(--signal);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+
+/* 오른쪽 로그인 패널 */
+.login-panel {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(0,0,0,.035), transparent 38%),
+    var(--paper);
+}
+
+.login-box {
+  max-width: 430px;
+  animation: login-content-in .8s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes login-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-box .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 25px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.login-box .eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 2px;
+  background: var(--signal);
+}
+
+.login-title {
+  font-size: clamp(46px, 5vw, 66px);
+  font-weight: 950;
+  line-height: 1.02;
+  letter-spacing: -.085em;
+}
+
+.login-lead {
+  max-width: 350px;
+  margin-bottom: 42px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+/* Google 로그인 버튼 */
+.google-btn {
+  position: relative;
+  min-height: 64px;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 0 22px;
+  border: 1px solid var(--ink);
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.015em;
+  box-shadow: 0 8px 20px rgba(0,0,0,.08);
+  transition:
+    background .25s,
+    color .25s,
+    transform .25s,
+    box-shadow .25s;
+}
+
+.google-btn::after {
+  content: "↗";
+  margin-left: auto;
+  font-size: 21px;
+  font-weight: 400;
+  transition: transform .25s;
+}
+
+.google-btn-mark {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 4px;
+}
+
+.google-btn:hover:not(:disabled) {
+  background: var(--signal);
+  color: var(--ink);
+  box-shadow: 0 14px 28px rgba(0,0,0,.15);
+  transform: translateY(-3px);
+}
+
+.google-btn:hover:not(:disabled)::after {
+  transform: translate(3px, -3px);
+}
+
+.google-btn:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 4px;
+}
+
+.google-btn:active:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.login-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.login-hint::before {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--stone);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 900;
+}
+
+/* 하단 브랜드 문구 */
+.login-foot {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .65;
+}
+
+/* 오류 메시지 */
+.login-error {
+  padding: 13px 15px;
+  border-left: 3px solid #d94b43;
+  background: rgba(217,75,67,.07);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 환영 화면 */
+.login.is-welcome .login-stage {
+  background:
+    radial-gradient(ellipse at 70% 40%, rgba(255,255,255,.07), transparent 45%),
+    var(--ink);
+}
+
+.login-welcome-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .16em;
+}
+
+/* 태블릿 및 모바일 */
+@media (max-width: 820px) {
+  .login-stage {
+    background:
+      radial-gradient(ellipse at 85% 15%, rgba(255,255,255,.09), transparent 40%),
+      var(--ink);
+  }
+
+  .login-stage::after {
+    font-size: 280px;
+    right: -5%;
+    bottom: -20%;
+  }
+
+  .login-slogan {
+    font-size: clamp(38px, 10vw, 55px);
+  }
+
+  .login-slogan::before {
+    margin-bottom: 10px;
+    font-size: 8px;
+  }
+
+  .login-panel {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .login-title {
+    font-size: clamp(43px, 10vw, 58px);
+  }
+
+  .login-lead {
+    margin-bottom: 28px;
+    font-size: 14px;
+  }
+
+  .google-btn {
+    min-height: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-box {
+    animation: none;
+  }
+}
