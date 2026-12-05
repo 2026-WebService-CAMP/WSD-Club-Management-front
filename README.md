@@ -16,6 +16,15 @@ bash scripts/run-backend.sh /path/to/WSD-Club-Management
 
 터미널 2 — 프론트엔드
 
+`.env`는 저장소에 올리지 않습니다. 처음 한 번 프로젝트 폴더에 만듭니다.
+
+```
+VITE_REAL_API=auth
+BACKEND_URL=http://localhost:8080
+```
+
+Vercel에도 환경변수 `VITE_REAL_API=auth`를 등록합니다.
+
 ```bash
 npm install
 npm run dev          # http://localhost:5173
@@ -35,7 +44,7 @@ npm run check:api
 | 활동 `activities` | 실제 API |
 | 출석 `attendances` | 실제 API |
 | 첨부파일 `attachments` | 실제 API |
-| 로그인 `auth` | 데모 로그인 (`VITE_REAL_API`에 `auth`를 넣으면 Google 로그인) |
+| 로그인 `auth` | Google 로그인 (`VITE_REAL_API`에 `auth`가 없으면 데모 로그인) |
 
 - 브라우저 → `localhost:5173/api/...` → Vite proxy → `localhost:8080/api/...`
 - 백엔드에 CORS 설정이 없어 proxy를 사용합니다. 포트가 다르면 `.env`의 `BACKEND_URL`을 바꿉니다.
@@ -67,7 +76,7 @@ npm run check:api
 
 첫 화면은 `/login`입니다. 로그인하지 않은 사용자가 다른 주소를 열면 `/login`으로 이동하고, 로그인 후 원래 주소로 돌아갑니다.
 
-- `auth`가 `VITE_REAL_API`에 없으면 **데모 로그인**입니다. 버튼을 누르면 Google 인증 없이 `데모 사용자`로 들어가며, 화면에 "데모 모드" 표시가 나옵니다.
+- `auth`가 `VITE_REAL_API`에 없으면 **데모 로그인**입니다. 버튼을 누르면 Google 인증 없이 `데모 회원`으로 들어갑니다.
 - `auth`를 켜면 Spring Security OAuth2 Login(OIDC, scope `openid profile email`)과 연결합니다. 프론트엔드는 아래 동작을 기대합니다.
 
 | 동작 | 경로 | 백엔드에 필요한 동작 |
@@ -83,7 +92,7 @@ npm run check:api
 - `@handong.ac.kr` 도메인 검사는 백엔드에서 합니다. (ID 토큰의 `email`, `email_verified`, 필요하면 `hd` claim) 프론트엔드는 안내 문구만 보여 줍니다.
 - `/oauth2`, `/login/oauth2`, `/logout`도 `/api`처럼 Vite proxy와 `vercel.json` rewrite로 백엔드에 전달합니다. 세션 쿠키가 프론트 도메인에 저장되도록 하기 위해서입니다.
 - 이 방식이면 Google Cloud Console의 승인된 리디렉션 URI는 프론트 주소 기준입니다. 예: `https://wsd-club-management-front.vercel.app/login/oauth2/code/google`, `http://localhost:5173/login/oauth2/code/google`
-- 백엔드는 프록시 뒤에서 원래 주소를 알 수 있도록 `server.forward-headers-strategy=framework` 설정이 필요할 수 있습니다.
+- 백엔드는 `server.forward-headers-strategy=framework`를 사용하고, Render 환경변수 `OAUTH_REDIRECT_BASE`에 프론트 주소를 넣어 콜백이 프론트 도메인으로 돌아오게 합니다.
 
 ### 역할: 운영진 / 회원
 
@@ -94,8 +103,7 @@ npm run check:api
 | 활동 | 등록·수정·삭제 | 보기 |
 | 활동 상세 탭 | 출석 체크 → 보고서 작성(작성/미리보기) → 파일 업로드 | 보고서 미리보기 → 출석 현황 → 파일 다운로드 |
 
-- **베타**: 로그인 화면에서 들어갈 화면(운영진/회원)을 고릅니다. 고른 값은 세션에만 저장됩니다.
-- **정식**: `/api/auth/me`의 `role`이 있으면 그 값을 사용하고, 로그인 화면의 선택은 무시됩니다.
+- 역할은 `/api/auth/me`의 `role`로 정해집니다. 백엔드 환경변수 `ADMIN_EMAILS`에 있는 계정은 운영진, 나머지 `@handong.ac.kr` 계정은 회원입니다.
 - 화면의 역할 구분은 **표시용**입니다. 회원이 수정 API를 직접 호출하지 못하도록 백엔드에서 `hasRole('ADMIN')` 등으로 반드시 막아야 합니다.
 
 로그인 직후에는 검은 패널이 화면 전체로 펼쳐져 환영 문구를 보여 준 뒤, 대시보드의 왼쪽 메뉴 자리로 줄어듭니다. (View Transition API, 미지원 브라우저는 페이드 등장, 동작 줄이기 설정 시 바로 이동)
