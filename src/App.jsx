@@ -3,6 +3,7 @@ import Layout from './components/Layout.jsx';
 import { ToastProvider } from './components/Toast.jsx';
 import { AuthProvider } from './auth/AuthContext.jsx';
 import RequireAuth from './auth/RequireAuth.jsx';
+import ClubsPage from './pages/ClubsPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import MembersPage from './pages/MembersPage.jsx';
@@ -17,6 +18,7 @@ export default function App() {
         <Routes>
           <Route path="login" element={<LoginPage />} />
           {/* 로그인한 사용자만 관리 화면에 들어갈 수 있다. */}
+          <Route path="clubs" element={<RequireAuth><ClubsPage /></RequireAuth>} />
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route index element={<DashboardPage />} />
             <Route path="members" element={<MembersPage />} />

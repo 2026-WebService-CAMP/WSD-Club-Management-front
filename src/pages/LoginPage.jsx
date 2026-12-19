@@ -13,7 +13,7 @@ const WELCOME_MS = 1100;
 const reducedMotion = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-function enterDashboard(navigate, to) {
+function enterClubs(navigate, to) {
   const go = () => navigate(to, { replace: true, state: { entered: true } });
 
   if (!document.startViewTransition || reducedMotion()) {
@@ -54,7 +54,7 @@ export default function LoginPage() {
 
     timer.current = setTimeout(() => {
       markJustSignedIn(false);
-      enterDashboard(navigate, target);
+      enterClubs(navigate, '/clubs');
     }, reducedMotion() ? 0 : WELCOME_MS);
   };
 
@@ -153,7 +153,7 @@ export default function LoginPage() {
           {stage === 'welcome' && (
             <>
               <span className="login-welcome-eyebrow">
-                Welcome · {roleLabel}
+                Welcome · {signedRole === 'admin' ? roleLabel : 'CAMP'}
               </span>
 
               <strong className="login-welcome-name">

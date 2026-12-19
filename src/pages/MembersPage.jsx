@@ -15,7 +15,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 
 export default function MembersPage() {
   const toast = useToast();
-  const { isAdmin } = useAuth();
+  const { isAdmin, isGlobalAdmin, club } = useAuth();
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState({ name: '', department: '', sort: 'name,asc', page: 0 });
   const { data, error, loading, reload } = useAsync(() => membersApi.list(search), [search]);
@@ -25,6 +25,14 @@ export default function MembersPage() {
     setEditing(null);
     if (params.has('new')) setParams({}, { replace: true });
   };
+  const [changing, setChanging] = useState(null);
+
+  async function changeRole() {
+    await membersApi.changeRole(changing);
+    toast(changing.clubAdmin ? '관리자 권한을 해제했습니다.' : '동아리 관리자로 지정했습니다.');
+    reload();
+  }
+
   const [removing, setRemoving] = useState(null);
 
   async function save(body) {
@@ -82,15 +90,22 @@ export default function MembersPage() {
               <tbody>
                 {data.content.map((m) => (
                   <tr key={m.id}>
-                    <td data-label="이름"><strong>{m.name}</strong></td>
+                    <td data-label="이름"><strong>{m.name}</strong>{m.clubAdmin && <small>동아리 관리자</small>}</td>
                     {isAdmin && <td data-label="학번" className="num">{m.studentNumber}</td>}
                     <td data-label="학부">{m.department}</td>
                     {isAdmin && (
                       <>
                         <td data-label="연락처">{m.email || '-'}<small>{m.phoneNumber}</small></td>
                         <td className="row-actions">
-                          <button type="button" className="btn-text" onClick={() => setEditing(m)}>수정</button>
-                          <button type="button" className="btn-text" onClick={() => setRemoving(m)}>삭제</button>
+                          {isGlobalAdmin && (
+                            <button type="button" className="btn-text" onClick={() => setChanging(m)}>
+                              {m.clubAdmin ? '관리자 해제' : '관리자 지정'}
+                            </button>
+                          )}
+                          {!m.clubAdmin && <>
+                            <button type="button" className="btn-text" onClick={() => setEditing(m)}>수정</button>
+                            <button type="button" className="btn-text" onClick={() => setRemoving(m)}>삭제</button>
+                          </>}
                         </td>
                       </>
                     )}
@@ -107,6 +122,11 @@ export default function MembersPage() {
         <Dialog title={editing.id ? '회원 수정' : '회원 등록'} onClose={closeEditor}>
           <RecordForm initial={editing} fields={memberFields} submitLabel="저장" onSubmit={save} onCancel={closeEditor} />
         </Dialog>
+      )}
+      {isGlobalAdmin && changing && (
+        <ConfirmDialog title={changing.clubAdmin ? '동아리 관리자 해제' : '동아리 관리자 지정'}
+          message={`${changing.name} (${changing.email || '이메일 미등록'})님의 ${club.name} 관리 권한을 ${changing.clubAdmin ? '해제' : '부여'}할까요?`}
+          confirmLabel={changing.clubAdmin ? '해제' : '지정'} onConfirm={changeRole} onClose={() => setChanging(null)} />
       )}
       {isAdmin && removing && (
         <ConfirmDialog title="회원 삭제" message={`${removing.name} (${removing.studentNumber}) 회원을 삭제할까요?`}

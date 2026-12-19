@@ -15,7 +15,7 @@ function Avatar({ user }) {
 }
 
 export default function Layout() {
-  const { user, role, signOut } = useAuth();
+  const { user, role, signOut, club } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   // 로그인 직후에만 메뉴와 본문이 차례로 나타나는 등장 효과를 준다.
@@ -39,6 +39,9 @@ export default function Layout() {
           CAMP<span className="brand-dot" />
         </NavLink>
         <span className="role-badge" data-role={role}>{ROLES[role].label} 화면</span>
+        <NavLink to="/clubs" className="club-switch" aria-label={club.name + ' 동아리 변경'}>
+          <strong>{club.name}</strong><span>동아리 변경 ⇄</span>
+        </NavLink>
         <nav className="menu" aria-label="주 메뉴">
           {MENU.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className="menu-item">

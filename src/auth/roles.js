@@ -8,8 +8,9 @@
  * (프론트엔드의 역할 구분은 화면 표시용이다.)
  */
 export const ROLES = {
-  admin: { label: '운영진', en: 'Manager', summary: '회원·활동·출석을 관리하고 보고서를 작성합니다.' },
-  member: { label: '회원', en: 'Member', summary: '활동 일정과 보고서, 출석 현황을 확인합니다.' },
+  admin: { label: '전체 관리자', en: 'Manager', summary: '회원·활동·출석을 관리하고 보고서를 작성합니다.' },
+  club_admin: { label: '동아리 관리자', en: 'Club Manager', summary: '담당 동아리의 회원과 활동을 관리합니다.' },
+  member: { label: '동아리 회원', en: 'Member', summary: '활동 일정과 보고서, 출석 현황을 확인합니다.' },
 };
 
 export const ROLE_KEYS = Object.keys(ROLES);
@@ -18,6 +19,7 @@ export const ROLE_KEYS = Object.keys(ROLES);
 export function normalizeRole(value) {
   if (!value) return null;
   const text = String(value).toLowerCase().replace(/^role_/, '');
+  if (text === 'club_admin') return 'club_admin';
   if (text === 'admin' || text === 'manager') return 'admin';
   if (text === 'member' || text === 'user') return 'member';
   return null;

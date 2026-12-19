@@ -5,7 +5,7 @@ import Splash from './Splash.jsx';
 
 /** 로그인하지 않은 사용자를 /login으로 보낸다. */
 export default function RequireAuth({ children }) {
-  const { status, error, reload } = useAuth();
+  const { status, error, reload, club } = useAuth();
   const location = useLocation();
 
   if (status === 'loading') return <Splash />;
@@ -15,5 +15,6 @@ export default function RequireAuth({ children }) {
   }
   // Google에서 막 돌아왔다면 로그인 화면에서 환영 전환을 보여 준 뒤 들어온다.
   if (isJustSignedIn()) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!club && location.pathname !== '/clubs' && location.pathname !== '/clubs/') return <Navigate to="/clubs" replace />;
   return children;
 }
