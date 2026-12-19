@@ -25,11 +25,11 @@ export default function DashboardPage() {
   // 한쪽 API가 실패해도 다른 영역은 보이도록 따로 조회한다.
   const members = useAsync(() => membersApi.list({ size: 1 }), []);
   const activities = useAsync(() => activitiesApi.list({ size: 4 }), []);
-  const { isAdmin } = useAuth();
+  const { isAdmin, club } = useAuth();
 
   return (
     <>
-      <PageHeader eyebrow={isAdmin ? 'Manager · Overview' : 'Member · Overview'} title="동아리의 오늘">
+      <PageHeader eyebrow={isAdmin ? 'Manager · Overview' : 'Member · Overview'} title={club.name + '의 오늘'}>
         {isAdmin && (
           <>
             <Link to="/activities?new=1" className="btn btn-solid">+ 활동 등록</Link>

@@ -28,10 +28,16 @@ export function csrfHeaders() {
   return match ? { 'X-XSRF-TOKEN': decodeURIComponent(match[1]) } : {};
 }
 
+let selectedClubId = null;
+export function setClubId(id) {
+  selectedClubId = id;
+}
+
 async function send(path, options = {}) {
   let response;
   const method = (options.method ?? 'GET').toUpperCase();
-  const headers = method === 'GET' ? options.headers : { ...options.headers, ...csrfHeaders() };
+  const headers = method === 'GET' ? { ...options.headers } : { ...options.headers, ...csrfHeaders() };
+  if (selectedClubId && path !== '/auth/me') headers['X-Club-Id'] = String(selectedClubId);
   try {
     response = await fetch(`/api${path}`, { ...options, headers, credentials: 'include' });
   } catch {
