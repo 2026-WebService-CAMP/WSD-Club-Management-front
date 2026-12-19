@@ -1,123 +1,91 @@
-# CAMP Frontend
+# CAMP · 동아리 관리 웹
 
-동아리 회원·활동 관리 서비스의 React 화면입니다. (Vite + JavaScript)
+한동대학교 Google 계정으로 로그인해 소속 동아리를 선택하고, 회원·활동·출석·보고서를 관리하는 React 웹 앱입니다. 한 계정이 동아리마다 다른 역할을 가질 수 있습니다.
 
-## 실행
+[서비스 열기](https://wsd-club-management-front.vercel.app/) · [백엔드 저장소](https://github.com/2026-WebService-CAMP/WSD-Club-Management) · [API 명세](https://wsd-club-management.onrender.com/swagger-ui.html)
 
-Node.js 20.19 이상 또는 22.12 이상이 필요합니다.
+## 화면과 사용 흐름
 
-### 백엔드와 연결해서 실행
+| 경로 | 화면 | 주요 동작 |
+| --- | --- | --- |
+| `/login` | 로그인 | 학교 Google 계정으로 인증 |
+| `/clubs` | 동아리 선택 | 프로필별 이름과 내 역할을 확인하고 입장 |
+| `/` | 대시보드 | 회원 수, 활동 수, 최근 활동 확인 |
+| `/members` | 회원 | 이름·학부 검색, 회원 관리, 관리자 지정·해제 |
+| `/activities` | 활동 | 제목 검색, 활동 조회·등록 |
+| `/activities/:activityId` | 활동 상세 | 출석, 보고서, 첨부파일 확인 |
 
-터미널 1 — MariaDB와 Spring Boot (Docker Desktop 실행 필요, Java 17)
+사이드바에서 **동아리 변경**을 누르면 선택 화면으로 돌아갑니다. 같은 탭을 새로고침하면 계정과 소속을 확인한 뒤 선택을 복원합니다. 로그아웃하면 선택을 초기화합니다.
+
+### 역할별 메뉴
+
+| 역할 | 접근 범위와 메뉴 |
+| --- | --- |
+| 전체 관리자 | 모든 동아리에 입장할 수 있습니다. 회원 목록에서 동아리 관리자를 지정하거나 해제합니다. |
+| 동아리 관리자 | 해당 동아리에서 일반 회원과 활동을 관리하고 출석·보고서·첨부파일을 편집합니다. |
+| 동아리 회원 | 회원 이름과 학부, 활동, 출석 현황과 보고서를 열람하고 첨부파일을 다운로드합니다. |
+
+예를 들어 CAMP의 관리자이면서 포커스의 회원이라면 CAMP에서만 회원·활동 등록 버튼이 보입니다. 실제 요청 권한은 서버가 확인합니다.
+
+## 로컬 실행
+
+Node.js 20.19 이상인 20.x 또는 22.12 이상과 npm이 필요합니다. 먼저 [백엔드 실행 안내](https://github.com/2026-WebService-CAMP/WSD-Club-Management#readme)에 따라 MariaDB와 Spring Boot를 시작합니다.
+
+1. 저장소 루트에 `.env.local`을 만듭니다.
+
+   ```dotenv
+   VITE_REAL_API=auth
+   BACKEND_URL=http://localhost:8080
+   ```
+
+2. 같은 폴더에서 의존성을 설치하고 개발 서버를 실행합니다.
+
+   ```bash
+   npm ci
+   npm run dev -- --port 5173 --strictPort
+   ```
+
+3. [로컬 로그인 화면](http://localhost:5173/login)을 엽니다. Google OAuth 웹 클라이언트의 승인된 리디렉션 URI는 `http://localhost:5173/login/oauth2/code/google`입니다.
+
+**화면만 미리 보기** — macOS에서는 `VITE_REAL_API=demo npm run dev`로 데모 로그인을 사용할 수 있습니다. CAMP는 동아리 관리자, 포커스와 어쿠스틱은 회원으로 표시됩니다. 이 설정은 로그인만 모의 처리합니다. 회원·활동 등은 실제 API를 호출하므로 유효한 서버 세션이 없으면 조회와 저장에 실패할 수 있습니다.
+
+## 서버 연결
+
+[Vite 설정](vite.config.js)은 개발 중 `/api`, `/oauth2`, `/login/oauth2`, `/logout`을 백엔드로 전달합니다. 배포 환경에서는 [vercel.json](vercel.json)의 rewrite가 같은 역할을 합니다.
+
+- 로그인 후 `GET /api/auth/me`에서 계정과 `clubs` 목록을 받습니다. 계정의 `ROLE_ADMIN`은 전체 관리자이며, 각 동아리의 `CLUB_ADMIN`과 `MEMBER`는 해당 동아리 안에서만 적용됩니다.
+- [공통 요청 코드](src/api/client.js)가 동아리별 API 요청에 `X-Club-Id`를 추가합니다. 변경 요청에는 `XSRF-TOKEN` 쿠키에서 읽은 값을 `X-XSRF-TOKEN` 헤더에도 담습니다.
+- 전체 관리자의 관리자 지정·해제 요청은 `PATCH /api/members/{id}/role`에 회원 이메일과 `clubAdmin` 값을 보냅니다.
+
+## 빌드와 배포
 
 ```bash
-bash scripts/run-backend.sh /path/to/WSD-Club-Management
+npm run build
+npm run preview
 ```
 
-터미널 2 — 프론트엔드
+Vercel에서는 Vite 프리셋, 빌드 명령 `npm run build`, 출력 폴더 `dist`를 사용합니다. 환경변수 `VITE_REAL_API=auth`를 등록하고 재배포합니다. DB 비밀번호와 Google 클라이언트 시크릿은 백엔드에서만 관리합니다.
 
-`.env`는 저장소에 올리지 않습니다. 처음 한 번 프로젝트 폴더에 만듭니다.
+현재 Google 배포 콜백은 `https://wsd-club-management-front.vercel.app/login/oauth2/code/google`입니다. 도메인을 바꾸면 Google 리디렉션 URI와 Render의 `FRONTEND_URL`, `OAUTH_REDIRECT_BASE`도 맞춥니다. 백엔드 주소를 변경할 때는 `vercel.json`의 목적지를 수정합니다.
 
-```
-VITE_REAL_API=auth
-BACKEND_URL=http://localhost:8080
-```
+## 확인할 항목
 
-Vercel에도 환경변수 `VITE_REAL_API=auth`를 등록합니다.
+- 로그인 후 소속이 없으면 회원 등록 안내가 나타나는지 확인합니다. 등록을 마친 뒤 **목록 새로고침**을 누릅니다.
+- 한 계정으로 관리자 동아리와 회원 동아리를 오가며 등록 버튼과 목록이 함께 바뀌는지 확인합니다.
+- 전체 관리자가 권한을 변경한 뒤 해당 회원의 동아리 선택 화면에서 목록을 새로고침해 새 역할을 확인합니다.
+- API가 401을 반환하면 다시 로그인합니다. 403이면 현재 동아리의 권한과 요청 헤더를 확인합니다.
 
-```bash
-npm install
-npm run dev          # http://localhost:5173
-```
+`npm run check:api`는 인증 세션과 동아리 헤더를 보내지 않는 기존 스크립트입니다. 실행 중 임시 회원 등록과 삭제를 시도하므로 운영 서버에는 사용하지 마세요.
 
-터미널 3 — 연결 확인 (선택)
+## 소스 구조
 
-```bash
-npm run check:api
-```
+| 경로 | 내용 |
+| --- | --- |
+| [src/auth](src/auth) | 로그인 상태, 역할, 접근 제한 |
+| [src/api](src/api) | HTTP 요청과 기능별 API |
+| [src/pages](src/pages) | 로그인, 동아리 프로필, 대시보드, 회원·활동 화면 |
+| [src/features](src/features) | 출석, 보고서, 파일 처리 |
+| [src/components](src/components) | 공통 레이아웃, 폼, 대화상자, 페이지네이션 |
+| [src/styles](src/styles) | 공통 색상, 반응형 레이아웃, 프로필과 화면 전환 |
 
-## 연결 상태
-
-| 영역 | 연결 |
-|---|---|
-| 회원 `members` | 실제 API |
-| 활동 `activities` | 실제 API |
-| 출석 `attendances` | 실제 API |
-| 첨부파일 `attachments` | 실제 API |
-| 로그인 `auth` | Google 로그인 (`VITE_REAL_API`에 `auth`가 없으면 데모 로그인) |
-
-- 브라우저 → `localhost:5173/api/...` → Vite proxy → `localhost:8080/api/...`
-- 백엔드에 CORS 설정이 없어 proxy를 사용합니다. 포트가 다르면 `.env`의 `BACKEND_URL`을 바꿉니다.
-
-## 아직 없는 API의 계약
-
-프론트엔드는 아래 형태를 기대합니다. 오류는 `{ "code": "...", "message": "..." }` 입니다.
-
-| Method | Endpoint | 요청 | 성공 응답 |
-|---|---|---|---|
-| GET | `/api/activities?title&page&size&sort` | | 200 Page<ActivityResponse> |
-| GET | `/api/activities/{id}` | | 200 ActivityResponse |
-| POST | `/api/activities` | ActivityRequest | 201 ActivityResponse |
-| PUT | `/api/activities/{id}` | ActivityRequest 전체 | 200 ActivityResponse |
-| DELETE | `/api/activities/{id}` | | 204 |
-| GET | `/api/activities/{id}/attendances?page&size` | | 200 Page<AttendanceResponse> |
-| POST | `/api/activities/{id}/attendances` | `{ memberId, status }` | 201 AttendanceResponse |
-| PUT | `/api/attendances/{id}` | `{ status }` | 200 AttendanceResponse |
-| DELETE | `/api/attendances/{id}` | | 204 |
-| GET | `/api/activities/{id}/attachments` | | 200 AttachmentResponse[] |
-| POST | `/api/activities/{id}/attachments` | multipart `files` | 201 AttachmentResponse[] |
-| GET | `/api/attachments/{id}/download` | | 200 파일 |
-
-- `activityDate`는 `YYYY-MM-DD` (현재 DTO의 `LocalDate`)
-- 파일 업로드를 구현할 때는 `spring.servlet.multipart.max-file-size`, `max-request-size`를 설정합니다.
-- 내용·보고서는 255자로 제한했습니다. Entity 컬럼을 늘리면 `src/lib/constants.js`의 `TEXT_LIMIT`도 바꿉니다.
-
-## 로그인 (Google OAuth2 + OpenID Connect)
-
-첫 화면은 `/login`입니다. 로그인하지 않은 사용자가 다른 주소를 열면 `/login`으로 이동하고, 로그인 후 원래 주소로 돌아갑니다.
-
-- `auth`가 `VITE_REAL_API`에 없으면 **데모 로그인**입니다. 버튼을 누르면 Google 인증 없이 `데모 회원`으로 들어갑니다.
-- `auth`를 켜면 Spring Security OAuth2 Login(OIDC, scope `openid profile email`)과 연결합니다. 프론트엔드는 아래 동작을 기대합니다.
-
-| 동작 | 경로 | 백엔드에 필요한 동작 |
-|---|---|---|
-| 로그인 시작 | `GET /oauth2/authorization/google` | Spring Security 기본 경로 |
-| Google 콜백 | `GET /login/oauth2/code/google` | 성공 시 `/`로, 실패 시 `/login?error`로 리다이렉트 |
-| 로그인 사용자 | `GET /api/auth/me` | 200 `{ "name", "email", "picture", "role" }` (`role`: `ADMIN` 또는 `MEMBER`) / 로그인 안 됨 401 |
-| 로그아웃 | `POST /logout` | 세션 종료 |
-| 그 밖의 `/api/**` | | 로그인 안 됨 → 리다이렉트가 아니라 **401** |
-
-- CSRF를 켜면 `CookieCsrfTokenRepository.withHttpOnlyFalse()`를 사용합니다. 프론트엔드는 `XSRF-TOKEN` 쿠키 값을 `X-XSRF-TOKEN` 헤더로 보냅니다(POST·PUT·DELETE, 로그아웃). CSRF를 끄면 헤더 없이 동작합니다.
-- Google은 OIDC 로그아웃(end_session) 엔드포인트를 제공하지 않으므로 로그아웃은 CAMP 세션만 종료합니다.
-- `@handong.ac.kr` 도메인 검사는 백엔드에서 합니다. (ID 토큰의 `email`, `email_verified`, 필요하면 `hd` claim) 프론트엔드는 안내 문구만 보여 줍니다.
-- `/oauth2`, `/login/oauth2`, `/logout`도 `/api`처럼 Vite proxy와 `vercel.json` rewrite로 백엔드에 전달합니다. 세션 쿠키가 프론트 도메인에 저장되도록 하기 위해서입니다.
-- 이 방식이면 Google Cloud Console의 승인된 리디렉션 URI는 프론트 주소 기준입니다. 예: `https://wsd-club-management-front.vercel.app/login/oauth2/code/google`, `http://localhost:5173/login/oauth2/code/google`
-- 백엔드는 `server.forward-headers-strategy=framework`를 사용하고, Render 환경변수 `OAUTH_REDIRECT_BASE`에 프론트 주소를 넣어 콜백이 프론트 도메인으로 돌아오게 합니다.
-
-### 역할: 운영진 / 회원
-
-| 기능 | 운영진(admin) | 회원(member) |
-|---|---|---|
-| 대시보드 | 보기 + 활동·회원 빠른 등록 | 보기 |
-| 회원 | 등록·수정·삭제, 학번·연락처 보기 | 이름·학부만 보기 |
-| 활동 | 등록·수정·삭제 | 보기 |
-| 활동 상세 탭 | 출석 체크 → 보고서 작성(작성/미리보기) → 파일 업로드 | 보고서 미리보기 → 출석 현황 → 파일 다운로드 |
-
-- 역할은 `/api/auth/me`의 `role`로 정해집니다. 백엔드 환경변수 `ADMIN_EMAILS`에 있는 계정은 운영진, 나머지 `@handong.ac.kr` 계정은 회원입니다.
-- 화면의 역할 구분은 **표시용**입니다. 회원이 수정 API를 직접 호출하지 못하도록 백엔드에서 `hasRole('ADMIN')` 등으로 반드시 막아야 합니다.
-
-로그인 직후에는 검은 패널이 화면 전체로 펼쳐져 환영 문구를 보여 준 뒤, 대시보드의 왼쪽 메뉴 자리로 줄어듭니다. (View Transition API, 미지원 브라우저는 페이드 등장, 동작 줄이기 설정 시 바로 이동)
-
-## 구조
-
-```
-src/
-  api/         HTTP 클라이언트, 영역별 API
-  auth/        로그인 상태(AuthContext), 역할(roles), 접근 제한(RequireAuth), 확인 화면(Splash)
-  components/  레이아웃, 대화상자, 폼, 페이지네이션
-  features/    출석, 보고서, 파일, 활동 카드
-  pages/       로그인, 대시보드, 회원, 활동, 활동 상세
-  styles/      tokens.css(색·글꼴), layout.css, components.css, login.css, motion.css(화면 전환)
-```
-
-글꼴은 Pretendard(SIL OFL)를 사용합니다.
+React, React Router, Vite, JavaScript를 사용하며 글꼴은 Pretendard(SIL OFL)입니다.
