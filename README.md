@@ -74,7 +74,9 @@ npm run check:api
 
 ## 로그인 (Google OAuth2 + OpenID Connect)
 
-첫 화면은 `/login`입니다. 로그인하지 않은 사용자가 다른 주소를 열면 `/login`으로 이동하고, 로그인 후 원래 주소로 돌아갑니다.
+첫 화면은 `/login`입니다. 로그인하지 않은 사용자가 다른 주소를 열면 `/login`으로 이동하고, 로그인 후 `/clubs`에서 이용할 동아리를 선택합니다.
+
+서버에서 `CAMP_DEMO_MODE=true`이면 인증된 모든 Google 계정에 God's fellows와 한방스윙스만 표시합니다. Vercel의 `VITE_REAL_API=auth`는 그대로 유지합니다. 운영 모드에서는 서버의 소속 목록을 사용합니다.
 
 - `auth`가 `VITE_REAL_API`에 없으면 **데모 로그인**입니다. 버튼을 누르면 Google 인증 없이 `데모 회원`으로 들어갑니다.
 - `auth`를 켜면 Spring Security OAuth2 Login(OIDC, scope `openid profile email`)과 연결합니다. 프론트엔드는 아래 동작을 기대합니다.
@@ -83,7 +85,7 @@ npm run check:api
 |---|---|---|
 | 로그인 시작 | `GET /oauth2/authorization/google` | Spring Security 기본 경로 |
 | Google 콜백 | `GET /login/oauth2/code/google` | 성공 시 `/`로, 실패 시 `/login?error`로 리다이렉트 |
-| 로그인 사용자 | `GET /api/auth/me` | 200 `{ "name", "email", "picture", "role" }` (`role`: `ADMIN` 또는 `MEMBER`) / 로그인 안 됨 401 |
+| 로그인 사용자 | `GET /api/auth/me` | 200 `{ "name", "email", "picture", "role", "clubs", "demo" }` (`role`: `ADMIN` 또는 `MEMBER`) / 로그인 안 됨 401 |
 | 로그아웃 | `POST /logout` | 세션 종료 |
 | 그 밖의 `/api/**` | | 로그인 안 됨 → 리다이렉트가 아니라 **401** |
 
@@ -103,7 +105,7 @@ npm run check:api
 | 활동 | 등록·수정·삭제 | 보기 |
 | 활동 상세 탭 | 출석 체크 → 보고서 작성(작성/미리보기) → 파일 업로드 | 보고서 미리보기 → 출석 현황 → 파일 다운로드 |
 
-- 역할은 `/api/auth/me`의 `role`로 정해집니다. 백엔드 환경변수 `ADMIN_EMAILS`에 있는 계정은 운영진, 나머지 `@handong.ac.kr` 계정은 회원입니다.
+- 역할은 `/api/auth/me`의 `role`로 정해집니다. 백엔드 환경변수 `ADMIN_EMAILS`에 있는 계정은 운영진, 나머지 계정은 선택한 동아리의 `role`에 따라 권한이 정해집니다.
 - 화면의 역할 구분은 **표시용**입니다. 회원이 수정 API를 직접 호출하지 못하도록 백엔드에서 `hasRole('ADMIN')` 등으로 반드시 막아야 합니다.
 
 로그인 직후에는 검은 패널이 화면 전체로 펼쳐져 환영 문구를 보여 준 뒤, 대시보드의 왼쪽 메뉴 자리로 줄어듭니다. (View Transition API, 미지원 브라우저는 페이드 등장, 동작 줄이기 설정 시 바로 이동)

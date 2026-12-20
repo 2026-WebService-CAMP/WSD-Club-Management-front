@@ -14,6 +14,10 @@ import { csrfHeaders, request } from './client.js';
  */
 
 const DEMO_KEY = 'camp:demo-user';
+const DEMO_CLUBS = [
+  { id: -4, name: "God's fellows", role: 'MEMBER' },
+  { id: -5, name: '한방스윙스', role: 'MEMBER' },
+];
 const ROLE_KEY = 'camp:beta-role';
 const DEMO_USERS = {
   admin: { name: '데모 운영진', email: 'manager.demo@handong.ac.kr', picture: null },
@@ -42,7 +46,7 @@ const betaRole = () => normalizeRole(readSession(ROLE_KEY)) ?? 'member';
 export async function fetchMe() {
   if (isDemoAuth()) {
     const saved = readSession(DEMO_KEY);
-    return saved ? JSON.parse(saved) : null;
+    return saved ? { ...JSON.parse(saved), demo: true, clubs: DEMO_CLUBS } : null;
   }
   try {
     const me = await request('/auth/me');
@@ -59,11 +63,9 @@ export async function startGoogleLogin(role = 'member') {
   writeSession(ROLE_KEY, role);
   if (isDemoAuth()) {
     await wait(650); // 실제 이동과 비슷한 대기 시간을 준다.
-    const user = { ...DEMO_USERS[role], role, clubs: [
-      { id: 1, name: 'CAMP', role: 'CLUB_ADMIN' }, { id: 2, name: '포커스', role: 'MEMBER' }, { id: 3, name: '어쿠스틱', role: 'MEMBER' },
-    ] };
+    const user = { ...DEMO_USERS[role], role };
     writeSession(DEMO_KEY, JSON.stringify(user));
-    return user;
+    return { ...user, demo: true, clubs: DEMO_CLUBS };
   }
   window.location.assign('/oauth2/authorization/google');
   return null;
