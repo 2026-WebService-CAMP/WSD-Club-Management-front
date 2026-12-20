@@ -175,7 +175,7 @@ export default function LoginPage() {
           </h1>
 
           <p className="login-lead">
-            한동대학교 Google 계정으로 동아리 회원과 활동을 관리하세요.
+            Google 계정으로 로그인하고 동아리를 선택하세요.
           </p>
 
           <button
@@ -200,12 +200,12 @@ export default function LoginPage() {
             <p className="form-error login-error" role="alert">
               {error === 'NETWORK'
                 ? '서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.'
-                : '로그인하지 못했습니다. @handong.ac.kr Google 계정인지 확인해 주세요.'}
+                : '로그인하지 못했습니다. Google 계정을 확인해 주세요.'}
             </p>
           )}
 
           <p className="hint login-hint">
-            @handong.ac.kr 계정만 이용할 수 있습니다.
+            Google에서 인증한 이메일로 로그인합니다.
           </p>
         </div>
 

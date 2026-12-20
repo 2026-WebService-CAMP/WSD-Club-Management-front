@@ -4,7 +4,7 @@ import { ROLES, normalizeRole } from '../auth/roles.js';
 import '../styles/clubs.css';
 
 function ClubPortrait({ id }) {
-  const type = id % 3;
+  const type = Math.abs(id) % 3;
   return (
     <svg viewBox="0 0 160 160" aria-hidden="true" className="club-portrait">
       <rect width="160" height="160" fill={['#ff8960', '#d7ff3f', '#92baff'][type]} />
@@ -55,6 +55,7 @@ export default function ClubsPage() {
       </header>
       <main>
         <p className="club-account">{user.name}님 {isGlobalAdmin && <b>전체 관리자</b>}</p>
+        {user.demo && <p className="club-account"><b>DEMO</b> 모든 사용자에게 같은 두 동아리가 표시됩니다.</p>}
         <h1>어떤 동아리로 들어갈까요?</h1>
         {clubs.length ? (
           <div className="club-grid" aria-label="동아리 선택">
